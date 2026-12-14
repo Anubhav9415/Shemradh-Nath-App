@@ -1,0 +1,8 @@
+{
+  "appId": "com.anubhav.Shemradhnathapp",
+  "appName": "SHEMRADH NATH",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function getUserRole() {
+      return isSignedIn()
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : null;
+    }
+
+    function isAdmin() {
+      return getUserRole() in ['admin', 'super_admin'];
+    }
+
+    function isPriestOrAdmin() {
+      return getUserRole() in ['priest', 'admin', 'super_admin'];
+    }
+
+    // Users: devotees can read/update their own profile, but NEVER elevate their role
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == 'devotee';
+      allow update: if isSignedIn()
+        && request.auth.uid == userId
+        && request.resource.data.role == resource.data.role;
+      allow update, delete: if isAdmin();
+    }
+
+    // Publicly readable temple data; write restricted to admins/priests
+    match /temple_info/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /temple_status/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /temple_timings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /rituals/{docId} {
+      allow read: if true;
+      allow write: if isPriestOrAdmin();
+    }
+
+    match /announcements/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /events/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Priest enquiries & Puja/Seva requests
+    match /priest_enquiries/{enquiryId} {
+      allow read: if isPriestOrAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if request.resource.data.name is string
+        && request.resource.data.message is string;
+      allow update, delete: if isPriestOrAdmin();
+    }
+
+    // Audit logs: append-only by admins, readable by admins
+    match /admin_activity_logs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

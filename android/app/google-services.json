@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "370624232916",
+    "project_id": "shemradh-nath-app",
+    "storage_bucket": "shemradh-nath-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:370624232916:android:b8f8765806239486e76a41",
+        "android_client_info": {
+          "package_name": "com.anubhav.Shemradhnathapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDDJbmBJfpPbju5sY7oJFmywC5_yc68ms"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
